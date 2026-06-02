@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Aditya Coin Picker</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:yellow;
+    text-align:center;
+}
+
+#welcome{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    align-items:center;
+}
+
+h1{
+    color:blue;
+    font-size:42px;
+    margin-top:80px;
+}
+
+#openBtn{
+    margin-bottom:40px;
+    padding:15px 40px;
+    font-size:24px;
+    border:none;
+    border-radius:10px;
+    background:blue;
+    color:white;
+}
+
+#delayPage,
+#mainPage{
+    display:none;
+    padding:20px;
+}
+
+.delayBtn{
+    padding:15px 30px;
+    margin:10px;
+    font-size:25px;
+}
+
+#current{
+    font-size:100px;
+    font-weight:bold;
+    margin:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:5px;
+}
+
+.num{
+    padding:10px;
+    background:#ddd;
+    font-size:20px;
+    border-radius:5px;
+}
+
+.done{
+    background:black;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="welcome">
+    <h1>Welcome To Aditya Coin Picker</h1>
+    <button id="openBtn">OPEN</button>
+</div>
+
+<div id="delayPage">
+    <h2>Select Time Delay</h2>
+    <button class="delayBtn" onclick="startGame(2)">2 Seconds</button>
+    <button class="delayBtn" onclick="startGame(3)">3 Seconds</button>
+    <button class="delayBtn" onclick="startGame(5)">5 Seconds</button>
+</div>
+
+<div id="mainPage">
+    <div id="current">1</div>
+    <div class="grid" id="grid"></div>
+</div>
+
+<script>
+
+const telugu = [
+"",
+"ఒకటి","రెండు","మూడు","నాలుగు","ఐదు","ఆరు","ఏడు","ఎనిమిది","తొమ్మిది",
+"పది","పదకొండు","పన్నెండు","పదమూడు","పద్నాలుగు","పదిహేను","పదహారు","పదిహేడు","పద్దెనిమిది","పంతొమ్మిది",
+"ఇరవై","ఇరవై ఒకటి","ఇరవై రెండు","ఇరవై మూడు","ఇరవై నాలుగు","ఇరవై ఐదు","ఇరవై ఆరు","ఇరవై ఏడు","ఇరవై ఎనిమిది","ఇరవై తొమ్మిది",
+"ముప్పై","ముప్పై ఒకటి","ముప్పై రెండు","ముప్పై మూడు","ముప్పై నాలుగు","ముప్పై ఐదు","ముప్పై ఆరు","ముప్పై ఏడు","ముప్పై ఎనిమిది","ముప్పై తొమ్మిది",
+"నలభై","నలభై ఒకటి","నలభై రెండు","నలభై మూడు","నలభై నాలుగు","నలభై ఐదు","నలభై ఆరు","నలభై ఏడు","నలభై ఎనిమిది","నలభై తొమ్మిది",
+"యాభై","యాభై ఒకటి","యాభై రెండు","యాభై మూడు","యాభై నాలుగు","యాభై ఐదు","యాభై ఆరు","యాభై ఏడు","యాభై ఎనిమిది","యాభై తొమ్మిది",
+"అరవై","అరవై ఒకటి","అరవై రెండు","అరవై మూడు","అరవై నాలుగు","అరవై ఐదు","అరవై ఆరు","అరవై ఏడు","అరవై ఎనిమిది","అరవై తొమ్మిది",
+"డెబ్బై","డెబ్బై ఒకటి","డెబ్బై రెండు","డెబ్బై మూడు","డెబ్బై నాలుగు","డెబ్బై ఐదు","డెబ్బై ఆరు","డెబ్బై ఏడు","డెబ్బై ఎనిమిది","డెబ్బై తొమ్మిది",
+"ఎనభై","ఎనభై ఒకటి","ఎనభై రెండు","ఎనభై మూడు","ఎనభై నాలుగు","ఎనభై ఐదు","ఎనభై ఆరు","ఎనభై ఏడు","ఎనభై ఎనిమిది","ఎనభై తొమ్మిది",
+"తొంభై","తొంభై ఒకటి","తొంభై రెండు","తొంభై మూడు","తొంభై నాలుగు","తొంభై ఐదు","తొంభై ఆరు","తొంభై ఏడు","తొంభై ఎనిమిది","తొంభై తొమ్మిది"
+];
+
+const grid = document.getElementById("grid");
+
+for(let i=1;i<=99;i++){
+    let d=document.createElement("div");
+    d.className="num";
+    d.id="n"+i;
+    d.innerText=i;
+    grid.appendChild(d);
+}
+
+document.getElementById("openBtn").onclick=function(){
+    document.getElementById("welcome").style.display="none";
+    document.getElementById("delayPage").style.display="block";
+};
+
+function speakTelugu(text){
+    let msg=new SpeechSynthesisUtterance(text);
+    msg.lang="te-IN";
+    speechSynthesis.speak(msg);
+}
+
+function startGame(delay){
+
+    document.getElementById("delayPage").style.display="none";
+    document.getElementById("mainPage").style.display="block";
+
+    let num=1;
+
+    document.getElementById("current").innerText=num;
+    speakTelugu(telugu[num]);
+
+    let interval=setInterval(()=>{
+
+        document.getElementById("n"+num).classList.add("done");
+
+        num++;
+
+        if(num>99){
+            clearInterval(interval);
+            return;
+        }
+
+        document.getElementById("current").innerText=num;
+        speakTelugu(telugu[num]);
+
+    },delay*1000);
+}
+</script>
+
+</body>
+</html>
